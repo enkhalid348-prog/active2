@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لعبة تحدّي التجارة الإلكترونية</title>
+<style>
+body{font-family:Arial; background:#f3f8ff; text-align:center;}
+#box{max-width:900px;margin:30px auto;padding:20px;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+.choice{display:block;margin:10px auto;padding:12px;border:2px solid #016fb9;border-radius:10px;cursor:pointer;width:80%;}
+.choice:hover{background:#e8f5ff;}
+#timer{font-size:18px;color:#c02;}
+#score{font-weight:bold;color:#016fb9;margin-top:10px;}
+</style>
+</head>
+<body>
+<div id="box">
+  <h2>🎮 تحدّي: التجارة الإلكترونية</h2>
+  <div id="timer">⏳ وقت السؤال: <span id="time">15</span> ثانية</div>
+  <div id="qArea"></div>
+  <div id="choices"></div>
+  <p id="score"></p>
+  <button id="next" style="display:none;padding:10px 18px;">السؤال التالي</button>
+</div>
+
+<script>
+const questions = [
+  {q:"ما المقصود بالتجارة الإلكترونية؟", c:["بيع وشراء عبر الإنترنت","التسوق التقليدي","التبادل بالعملات فقط"], a:0},
+  {q:"من مزايا التجارة الإلكترونية:", c:["توفير الوقت","ضرورة الحضور","قصر الخيارات"], a:0},
+  {q:"ما دور بوابة الدفع؟", c:["تأمين إجراء الدفعات إلكترونياً","الترويج للمنتجات","التخزين السحابي"], a:0},
+  {q:"أيهما يساهم في زيادة الثقة عند الشراء؟", c:["شهادة أمان الموقع","عدم وجود سياسة إرجاع","رسوم خفية"], a:0}
+];
+
+let idx=0, score=0, t=15, timer;
+
+function showQuestion(){
+  t=15;
+  document.getElementById('time').textContent=t;
+  const q=questions[idx];
+  document.getElementById('qArea').innerHTML="<h3>"+(idx+1)+". "+q.q+"</h3>";
+  const choices = q.c.map((ch,i)=>`<div class="choice" onclick="choose(${i})">${ch}</div>`).join('');
+  document.getElementById('choices').innerHTML=choices;
+  document.getElementById('score').textContent="";
+  document.getElementById('next').style.display='none';
+  timer = setInterval(()=> {
+    t--; document.getElementById('time').textContent=t;
+    if(t<=0){ clearInterval(timer); revealAnswer(null); }
+  },1000);
+}
+
+function choose(i){
+  clearInterval(timer);
+  revealAnswer(i);
+}
+
+function revealAnswer(i){
+  const q=questions[idx];
+  const nodes = document.querySelectorAll('.choice');
+  nodes.forEach((n,ni)=>{
+    n.style.pointerEvents='none';
+    if(ni===q.a) n.style.borderColor='green';
+    if(i===ni && ni!==q.a) n.style.borderColor='red';
+  });
+  if(i===q.a) score++;
+  document.getElementById('score').textContent = "النتيجة الحالية: "+score+" نقطة";
+  document.getElementById('next').style.display='inline-block';
+}
+
+document.getElementById('next').addEventListener('click', ()=>{
+  idx++;
+  if(idx<questions.length) showQuestion();
+  else endGame();
+});
+
+function endGame(){
+  document.getElementById('qArea').innerHTML="<h2>انتهت اللعبة 🎉</h2>";
+  document.getElementById('choices').innerHTML="";
+  document.getElementById('score').textContent="النقاط النهائية: "+score+" / "+questions.length;
+  clearInterval(timer);
+}
+showQuestion();
+</script>
+</body>
+</html>
